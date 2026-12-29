@@ -65,10 +65,10 @@ $m = [regex]::Match((Get-Content $man -Raw -Encoding UTF8), 'icon-192-v(\d+)\.pn
 $old = if ($m.Success) { [int]$m.Groups[1].Value } else { 0 }
 $new = $old + 1
 Write-Host "아이콘 v$old → v$new (배경 $Bg)"
-$anyBg = if ($Transparent) { $null } else { $bgColor }; $anyFill = if ($Transparent) { 0.92 } else { 0.78 }
+$anyBg = if ($Transparent) { $null } else { $bgColor }; $anyFill = if ($Transparent) { 0.92 } else { 0.70 }
 New-Icon 192 $anyFill $anyBg (Join-Path $here "icon-192-v$new.png")
 New-Icon 512 $anyFill $anyBg (Join-Path $here "icon-512-v$new.png")
-New-Icon 512 0.74 $bgColor (Join-Path $here "icon-maskable-512-v$new.png")   # 안전 영역(가운데 80% 원) 안에
+New-Icon 512 0.54 $bgColor (Join-Path $here "icon-maskable-512-v$new.png")   # 안드로이드 런처는 가운데 약 2/3만 보여 준다
 New-Icon 180 0.84 $bgColor (Join-Path $here "apple-touch-icon-v$new.png")
 # 앱 화면 안의 그림(로고 96px, 탭 아이콘 64px)은 base64 로 박는다
 $tmp = Join-Path $env:TEMP 'qtin-logo.png'

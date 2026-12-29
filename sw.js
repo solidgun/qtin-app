@@ -1,6 +1,6 @@
 // 껍데기 파일만 보관한다. 묵상 데이터(구글 시트·웹앱)는 저장하지 않는다.
-var CACHE = 'qtin-shell-v6';   // 아이콘을 바꾸면 올린다
-var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192-v5.png', 'icon-512-v5.png', 'icon-maskable-512-v5.png', 'apple-touch-icon-v5.png'];
+var CACHE = 'qtin-shell-v7';   // 아이콘을 바꾸면 올린다
+var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192-v6.png', 'icon-512-v6.png', 'icon-maskable-512-v6.png', 'apple-touch-icon-v6.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
