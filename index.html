@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <title>묵상 일기</title>
 <meta name="theme-color" content="#2944E0">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,37 +15,73 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
-  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box;
+    font: 15px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; color: #14161B; }
   #app { display: block; width: 100%; height: 100%; border: 0; }
-  #splash { position: fixed; inset: 0; display: grid; place-items: center; background: #fff;
-    font: 15px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; color: #585D68; transition: opacity .3s; }
-  #splash.off { opacity: 0; pointer-events: none; }
-  #splash img { width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 14px; }
-  #splash p { margin: 0; text-align: center; }
-  #slow { display: none; margin-top: 16px !important; }
-  #slow a { color: #2944E0; font-weight: 600; }
+  .screen { position: fixed; inset: 0; display: grid; place-items: center; background: #fff; padding: 24px; box-sizing: border-box; transition: opacity .3s; }
+  .screen.off { opacity: 0; pointer-events: none; }
+  .screen[hidden] { display: none; }
+  .box { width: 100%; max-width: 360px; text-align: center; color: #585D68; }
+  .box img { width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 14px; }
+  .box h1 { font-size: 20px; color: #14161B; margin: 0 0 6px; }
+  .box p { margin: 0 0 14px; }
+  .box input { width: 100%; box-sizing: border-box; height: 46px; border: 1px solid #E2E4EA; border-radius: 12px; padding: 0 14px; font-size: 16px; }
+  .box button { width: 100%; height: 46px; margin-top: 10px; border: 0; border-radius: 12px; background: #2944E0; color: #fff; font-size: 16px; font-weight: 600; }
+  .err { color: #C62828; min-height: 1.5em; margin-top: 8px !important; }
 </style>
 </head>
 <body>
-<div id="splash">
-  <div>
+<div id="splash" class="screen">
+  <div class="box"><img src="icon-192.png" alt=""><p>묵상 일기를 여는 중…</p></div>
+</div>
+<div id="setup" class="screen" hidden>
+  <form class="box" id="setupForm" autocomplete="off">
     <img src="icon-192.png" alt="">
-    <p>묵상 일기를 여는 중…</p>
-    <p id="slow">오래 걸리면 <a id="direct" href="#">여기를 눌러 바로 열기</a></p>
-  </div>
+    <h1>이 기기 등록</h1>
+    <p>기기 등록 링크로 열거나,<br>비밀키를 붙여넣어 주세요.</p>
+    <input id="keyIn" type="password" placeholder="비밀키" autocapitalize="off" spellcheck="false">
+    <button type="submit">등록하고 열기</button>
+    <p class="err" id="err"></p>
+  </form>
 </div>
 <iframe id="app" title="묵상 일기" allow="clipboard-read; clipboard-write; autoplay; fullscreen"></iframe>
 <script>
-  // Apps Script 웹앱 주소 (deploy.ps1 로 배포해도 바뀌지 않는다)
+  // Apps Script 웹앱 주소 (deploy.ps1 로 배포해도 바뀌지 않는다). 비밀키는 여기 적지 않고 기기에만 저장한다.
   var APP_URL = 'https://script.google.com/macros/s/AKfycbxjmIMiwqiOWGID0ne8T2Q9WGAYX7Jhc1XQ3DelM53BUw9uy9HbNMD4tzLyujEbZaI2/exec';
-  var frame = document.getElementById('app');
-  var splash = document.getElementById('splash');
-  document.getElementById('direct').href = APP_URL;
-  frame.addEventListener('load', function () { splash.classList.add('off'); });
-  frame.src = APP_URL;
-  // 로그인이 막히는 등으로 늦어지면 바로 열기 링크를 보여 준다
-  setTimeout(function () { document.getElementById('slow').style.display = 'block'; }, 12000);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  var STORE = 'qtin-key';
+  var KEY_RE = /^[A-Za-z0-9]{20,64}$/;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function getKey() { try { return localStorage.getItem(STORE) || ''; } catch (e) { return ''; } }
+  function setKey(k) { try { localStorage.setItem(STORE, k); } catch (e) {} }
+
+  // 등록 링크(#k=...) 로 열면 키를 저장하고 주소에서 지운다. #reset 은 이 기기의 키를 지운다.
+  var h = location.hash.slice(1);
+  if (h === 'reset') { try { localStorage.removeItem(STORE); } catch (e) {} }
+  var m = /(?:^|&)k=([^&]+)/.exec(h);
+  if (m && KEY_RE.test(decodeURIComponent(m[1]))) setKey(decodeURIComponent(m[1]));
+  if (h) history.replaceState(null, '', location.pathname + location.search);
+
+  function open(k) {
+    $('setup').hidden = true;
+    $('splash').hidden = false;
+    $('app').addEventListener('load', function () { $('splash').classList.add('off'); }, { once: true });
+    $('app').src = APP_URL + '?k=' + encodeURIComponent(k);
+  }
+
+  $('setupForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('keyIn').value.trim();
+    var mm = /k=([A-Za-z0-9]+)/.exec(v); if (mm) v = mm[1]; // 링크 전체를 붙여넣어도 된다
+    if (!KEY_RE.test(v)) { $('err').textContent = '비밀키 형식이 맞지 않습니다.'; return; }
+    setKey(v); open(v);
+  });
+
+  var key = getKey();
+  if (key) open(key);
+  else { $('splash').hidden = true; $('setup').hidden = false; }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>
 </html>
