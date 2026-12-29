@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>묵상 일기</title>
+<meta name="theme-color" content="#2944E0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="묵상 일기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+  #app { display: block; width: 100%; height: 100%; border: 0; }
+  #splash { position: fixed; inset: 0; display: grid; place-items: center; background: #fff;
+    font: 15px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; color: #585D68; transition: opacity .3s; }
+  #splash.off { opacity: 0; pointer-events: none; }
+  #splash img { width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 14px; }
+  #splash p { margin: 0; text-align: center; }
+  #slow { display: none; margin-top: 16px !important; }
+  #slow a { color: #2944E0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="splash">
+  <div>
+    <img src="icon-192.png" alt="">
+    <p>묵상 일기를 여는 중…</p>
+    <p id="slow">오래 걸리면 <a id="direct" href="#">여기를 눌러 바로 열기</a></p>
+  </div>
+</div>
+<iframe id="app" title="묵상 일기" allow="clipboard-read; clipboard-write; autoplay; fullscreen"></iframe>
+<script>
+  // Apps Script 웹앱 주소 (deploy.ps1 로 배포해도 바뀌지 않는다)
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbxjmIMiwqiOWGID0ne8T2Q9WGAYX7Jhc1XQ3DelM53BUw9uy9HbNMD4tzLyujEbZaI2/exec';
+  var frame = document.getElementById('app');
+  var splash = document.getElementById('splash');
+  document.getElementById('direct').href = APP_URL;
+  frame.addEventListener('load', function () { splash.classList.add('off'); });
+  frame.src = APP_URL;
+  // 로그인이 막히는 등으로 늦어지면 바로 열기 링크를 보여 준다
+  setTimeout(function () { document.getElementById('slow').style.display = 'block'; }, 12000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
